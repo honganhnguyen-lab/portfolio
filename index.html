@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hong Anh (Amie) Nguyen — Front-End Design Engineer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #1a1a1a;
+    --surface: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --border-em: rgba(255,255,255,0.15);
+    --text: #f0ede8;
+    --text2: #9b9790;
+    --text3: #5a5752;
+    --accent: #c8f542;
+    --accent2: #42f5c8;
+    --accent3: #f542c8;
+    --red: #ff5247;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease, opacity 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  #cursor-trail {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(200,245,66,0.3);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* Canvas */
+  #hero-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 48px;
+    border-bottom: 1px solid transparent;
+    transition: all 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom-color: var(--border);
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta {
+    background: var(--accent);
+    color: #0a0a0a !important;
+    padding: 10px 24px;
+    border-radius: 2px;
+    font-weight: 700 !important;
+    transition: all 0.2s !important;
+  }
+  .nav-cta:hover { background: #d6ff55 !important; color: #0a0a0a !important; transform: translateY(-1px); }
+
+  /* Sections */
+  section {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* Hero */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 48px 80px;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .hero-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(56px, 8vw, 112px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    margin-bottom: 40px;
+  }
+  .hero-name em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid var(--border);
+    padding-top: 32px;
+  }
+  .hero-desc {
+    max-width: 480px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text2);
+    font-weight: 400;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+  }
+  .hero-stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--text);
+    display: block;
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 6px;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    right: 48px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    writing-mode: vertical-rl;
+    letter-spacing: 0.1em;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 0.4 } 50% { opacity: 1 } }
+
+  /* About */
+  #about {
+    padding: 120px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .about-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .about-text h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+  }
+  .about-text p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text2);
+    margin-bottom: 20px;
+  }
+  .about-skills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .skill-cell {
+    background: var(--bg);
+    padding: 20px 24px;
+    transition: background 0.2s;
+  }
+  .skill-cell:hover { background: var(--bg2); }
+  .skill-cell-icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .skill-cell-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .skill-cell-tags {
+    font-size: 11px;
+    color: var(--text3);
+    line-height: 1.7;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Work */
+  #work {
+    padding: 80px 48px;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 60px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 56px;
+    letter-spacing: -0.03em;
+  }
+  .section-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text3);
+  }
+
+  /* Project cards */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--border);
+  }
+  .project-card {
+    background: var(--bg);
+    padding: 48px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+    cursor: pointer;
+  }
+  .project-card:hover { background: var(--bg2); }
+  .project-card.featured {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .project-card-visual {
+    aspect-ratio: 16/10;
+    background: var(--bg3);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .project-card-visual canvas,
+  .project-card-visual .visual-inner {
+    width: 100%;
+    height: 100%;
+  }
+  .project-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  .project-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    line-height: 1.1;
+  }
+  .project-desc {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border: 1px solid var(--border-em);
+    border-radius: 2px;
+    color: var(--text2);
+  }
+  .tag.accent { border-color: var(--accent); color: var(--accent); }
+  .project-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: gap 0.2s;
+  }
+  .project-link:hover { gap: 14px; }
+
+  /* Process section */
+  #process {
+    padding: 120px 48px;
+    border-top: 1px solid var(--border);
+  }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 60px;
+    border: 1px solid var(--border);
+    background: var(--border);
+  }
+  .process-step {
+    background: var(--bg);
+    padding: 40px 32px;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .process-step:hover { background: var(--bg2); }
+  .step-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 64px;
+    color: var(--border-em);
+    line-height: 1;
+    margin-bottom: 20px;
+    transition: color 0.3s;
+  }
+  .process-step:hover .step-num { color: var(--accent); }
+  .step-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .step-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  /* Experience */
+  #experience {
+    padding: 80px 48px 120px;
+    border-top: 1px solid var(--border);
+  }
+  .exp-list {
+    margin-top: 60px;
+  }
+  .exp-item {
+    display: grid;
+    grid-template-columns: 200px 1fr auto;
+    gap: 40px;
+    padding: 36px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+    transition: padding-left 0.3s;
+  }
+  .exp-item:hover { padding-left: 12px; }
+  .exp-dates {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text3);
+    padding-top: 4px;
+  }
+  .exp-role {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .exp-company {
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+  .exp-bullets {
+    list-style: none;
+  }
+  .exp-bullets li {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .exp-bullets li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 11px;
+  }
+  .exp-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--border-em);
+    border-radius: 2px;
+    color: var(--text3);
+    white-space: nowrap;
+    height: fit-content;
+  }
+
+  /* Tech stack */
+  #stack {
+    background: var(--bg2);
+    padding: 80px 48px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .stack-ticker {
+    display: flex;
+    gap: 48px;
+    animation: ticker 20s linear infinite;
+    white-space: nowrap;
+    width: max-content;
+  }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .stack-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .stack-item::after {
+    content: '·';
+    color: var(--accent);
+    font-size: 20px;
+  }
+  .stack-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  /* Contact */
+  #contact {
+    padding: 120px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .contact-big {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(40px, 5vw, 72px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .contact-big em { font-style: italic; color: var(--accent); }
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .contact-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.2s;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .contact-link:hover { color: var(--accent); padding-right: 8px; }
+  .contact-link span { color: var(--text3); font-size: 13px; font-family: 'DM Mono', monospace; }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  /* Animations */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    #hero { padding: 0 24px 60px; }
+    .hero-stats { display: none; }
+    #about, #contact { grid-template-columns: 1fr; padding: 80px 24px; }
+    #work, #experience, #process, #stack { padding: 60px 24px; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .project-card.featured { grid-column: 1; display: block; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .exp-item { grid-template-columns: 1fr; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+
+<canvas id="hero-canvas"></canvas>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">Hong Anh<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact" class="nav-cta">Get in Touch</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow">Software Engineer /Front-End Design Engineer — Available 2026</div>
+  <h1 class="hero-name">
+    Hong Anh<br><em>(Amie)</em><br>Nguyen
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-desc">
+      I live at the intersection of design systems and production code — crafting interfaces that feel inevitable. Currently finishing my MS in Software Engineering at ASU. Previously building for finance, healthcare, and mobility at Zen8labs.
+    </p>
+    <div class="hero-stats">
+      <div>
+        <span class="hero-stat-num">3+</span>
+        <span class="hero-stat-label">Years shipped</span>
+      </div>
+      <div>
+        <span class="hero-stat-num">4</span>
+        <span class="hero-stat-label">Industries</span>
+      </div>
+      <div>
+        <span class="hero-stat-num">20%</span>
+        <span class="hero-stat-label">Load time cut</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">scroll ↓</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-text fade-up">
+    <div class="about-label">// about me</div>
+    <h2>Design and engineering are the same discipline.</h2>
+    <p>I believe the gap between a Figma file and a shipped product should be invisible. As a design engineer, I own the entire journey — from interaction intent to pixel-perfect, accessible, performant production code.</p>
+    <p>My background spans React/TypeScript front-ends, Three.js animations, design systems, and AI-powered tooling. I've collaborated with designers in Figma across Japan and Singapore, and I document patterns to make sure teams can scale what we build.</p>
+    <p>I'm applying to EliseAI because I want to own the end-to-end user experience for a product that genuinely improves people's lives — housing and healthcare deserve interfaces that feel effortless.</p>
+  </div>
+  <div class="about-skills fade-up">
+    <div class="skill-cell">
+      <span class="skill-cell-icon">⬡</span>
+      <div class="skill-cell-title">Design Systems</div>
+      <div class="skill-cell-tags">Figma · Design tokens · Component libraries · Storybook-style documentation</div>
+    </div>
+    <div class="skill-cell">
+      <span class="skill-cell-icon">◈</span>
+      <div class="skill-cell-title">Frontend Engineering</div>
+      <div class="skill-cell-tags">React · TypeScript · Vue · React Native · Swift · Responsive layout</div>
+    </div>
+    <div class="skill-cell">
+      <span class="skill-cell-icon">◎</span>
+      <div class="skill-cell-title">3D & Animation</div>
+      <div class="skill-cell-tags">Three.js · WebGL · Canvas API · CSS transitions · Micro-interactions</div>
+    </div>
+    <div class="skill-cell">
+      <span class="skill-cell-icon">◈</span>
+      <div class="skill-cell-title">Backend Engineering</div>
+      <div class="skill-cell-tags">Node.js · Python · GoLang · Django · FastAPI</div>
+    </div>
+    <div class="skill-cell">
+      <span class="skill-cell-icon">◇</span>
+      <div class="skill-cell-title">Accessibility & UX</div>
+      <div class="skill-cell-tags">WCAG 2.1 · Keyboard nav · ARIA · Usability principles · Mobile-first</div>
+    </div>
+    <div class="skill-cell">
+      <span class="skill-cell-icon">⬙</span>
+      <div class="skill-cell-title">AI Integration</div>
+      <div class="skill-cell-tags">OpenAI API · HuggingFace · CV pipelines · Prompt engineering</div>
+    </div>
+    <div class="skill-cell">
+      <span class="skill-cell-icon">◻</span>
+      <div class="skill-cell-title">Cloud & DevOps</div>
+      <div class="skill-cell-tags">AWS (S3, Lambda, EC2) · Docker · Vercel · Git · CI/CD</div>
+    </div>
+    
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="section-header fade-up">
+    <h2 class="section-title">Selected work</h2>
+    <span class="section-count">04 projects</span>
+  </div>
+  <div class="projects-grid">
+
+    <!-- Project 1 - Featured -->
+    <div class="project-card featured fade-up">
+      <div>
+        <div class="project-num">01 / featured</div>
+        <h3 class="project-title">WeVibe Dating App</h3>
+        <p class="project-desc">Full-stack iOS dating app with an AI-powered speed-dating mechanism — 3-minute live video sessions with real-time matching. I owned the full design system: from interaction patterns and motion language to the iOS UI components. Built the Swift front-end, designed the real-time session flow, and wrote Node.js backend services.</p>
+        <div class="project-tags">
+          <span class="tag accent">Design Lead</span>
+          <span class="tag">Swift / iOS</span>
+          <span class="tag">Node.js</span>
+          <span class="tag">PostgreSQL</span>
+          <span class="tag">Real-time matching</span>
+          <span class="tag">Mobile Design System</span>
+        </div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.7;"><strong style="color:var(--text);font-weight:600;">How I worked:</strong> Started with user-journey mapping in Figma, identified that the awkward "matching then chatting" loop was the core UX problem. Designed the 3-minute video session as the primary interaction, then engineered the real-time matching algorithm to connect users post-conversation instead of pre-conversation — reversing the typical app flow.</p>
+        <a href="https://github.com/honganhnguyen-lab/weVibe-app" class="project-link">View project →</a>
+      </div>
+      <div class="project-card-visual" id="visual-wevibe">
+        <canvas id="canvas-wevibe"></canvas>
+      </div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="project-card fade-up">
+      <div class="project-num">02</div>
+      <h3 class="project-title">AI Medicine & Product Finder</h3>
+      <p class="project-desc">Full-stack web app on AWS: photograph a medication, the system identifies it, then scrapes retailer prices across the web in real time. React.js front-end with a clean search/results design system.</p>
+      <div class="project-tags">
+        <span class="tag">React.js</span>
+        <span class="tag">Django</span>
+        <span class="tag">AWS</span>
+        <span class="tag">OpenAI API</span>
+        <span class="tag">Google Vision</span>
+      </div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.7;"><strong style="color:var(--text);font-weight:600;">Design challenge:</strong> Making a complex multi-step AI pipeline feel like a single instant action. Solved with progressive disclosure UI — camera capture → loading state with real-time feedback → results comparison table.</p>
+      <a href="https://github.com/honganhnguyen-lab/AI-Medicine-Finder-Backend" class="project-link">View on GitHub →</a>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="project-card fade-up">
+      <div class="project-num">03</div>
+      <h3 class="project-title">AI Self-sorting Trashcan</h3>
+      <p class="project-desc">Computer vision waste classification system using ResNet18 (PyTorch → ONNX) with OpenCV for real-time video. Physical bin sorting via stepper motors over socket communication between Raspberry Pi and Windows host.</p>
+      <div class="project-tags">
+        <span class="tag">Python / PyTorch</span>
+        <span class="tag">OpenCV</span>
+        <span class="tag">Raspberry Pi</span>
+        <span class="tag">Hardware integration</span>
+      </div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.7;"><strong style="color:var(--text);font-weight:600;">My contribution:</strong> Designed the entire system architecture, trained the ResNet18 model, built the socket communication layer, and designed the physical sensor placement for optimal classification accuracy.</p>
+      <a href="https://github.com/honganhnguyen-lab/devhack25-self-sorting-trashcan" class="project-link">View on GitHub →</a>
+    </div>
+
+    <!-- Project 4 -->
+    <div class="project-card fade-up" style="grid-column: 1 / -1">
+      <div class="project-num">04 / design system work</div>
+      <h3 class="project-title">Zen8labs — Finance & Healthcare Platforms</h3>
+      <p class="project-desc">Led front-end for multiple client platforms across Singapore and Japan over 3 years — responsive finance dashboards, healthcare booking flows, and a Singapore car rental platform. Collaborated directly with designers in Figma, documented interaction patterns, and established shared component systems that reduced cross-team regressions. Cut page load times 20% through performance optimization and lazy-loading strategies.</p>
+      <div class="project-tags">
+        <span class="tag accent">3 Years</span>
+        <span class="tag">React.js</span>
+        <span class="tag">Vue.js</span>
+        <span class="tag">TypeScript</span>
+        <span class="tag">Figma collaboration</span>
+        <span class="tag">Accessibility</span>
+        <span class="tag">REST APIs</span>
+        <span class="tag">MySQL</span>
+        <span class="tag">Agile</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border);margin-top:24px;">
+        <div style="background:var(--bg3);padding:20px 24px;">
+          <div style="font-family:'DM Serif Display',serif;font-size:32px;margin-bottom:6px;">20%</div>
+          <div style="font-size:12px;color:var(--text2);">Reduction in page load time via bundle optimization and lazy loading</div>
+        </div>
+        <div style="background:var(--bg3);padding:20px 24px;">
+          <div style="font-family:'DM Serif Display',serif;font-size:32px;margin-bottom:6px;">3</div>
+          <div style="font-size:12px;color:var(--text2);">Industries shipped — Finance, Healthcare, Mobility</div>
+        </div>
+        <div style="background:var(--bg3);padding:20px 24px;">
+          <div style="font-family:'DM Serif Display',serif;font-size:32px;margin-bottom:6px;">2</div>
+          <div style="font-size:12px;color:var(--text2);">Countries — Singapore and Japan client projects</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-header fade-up">
+    <h2 class="section-title">How I work</h2>
+    <span class="section-count">my process</span>
+  </div>
+  <div class="process-steps fade-up">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <h3 class="step-title">Understand intent</h3>
+      <p class="step-desc">I start in Figma with the design team, asking what the user is trying to accomplish — not what component we're building. I map the full interaction state space before writing a single line of code.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <h3 class="step-title">Prototype the hard parts</h3>
+      <p class="step-desc">I identify the riskiest interactions — transitions, loading states, edge cases — and prototype them first. This surfaces engineering constraints early, so we don't redesign after implementation.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <h3 class="step-title">Build the system, not just the screen</h3>
+      <p class="step-desc">Every component I build is designed for reuse. I document patterns, write prop APIs thoughtfully, and make sure the next engineer (or future me) can adopt it without a call.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <h3 class="step-title">Ship with fidelity</h3>
+      <p class="step-desc">I QA against the Figma design myself. Pixel fidelity, correct motion curves, responsive behavior, keyboard accessibility — I don't ship polish debt. The design intent is the spec.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header fade-up">
+    <h2 class="section-title">Experience</h2>
+    <span class="section-count">04 roles</span>
+  </div>
+  <div class="exp-list">
+    <div class="exp-item fade-up">
+      <div class="exp-dates">Jun – Jul 2025</div>
+      <div>
+        <div class="exp-role">Generative AI Engineer Intern</div>
+        <div class="exp-company">Reality AI Lab · Tempe, AZ</div>
+        <ul class="exp-bullets">
+          <li>Built 3+ AI tools using data pipelines and API integrations, transforming raw sources into structured outputs for content generation workflows</li>
+          <li>Improved pipeline efficiency by 40% through optimized data flow and parallelized processing</li>
+        </ul>
+      </div>
+      <div class="exp-badge">Tempe, AZ</div>
+    </div>
+    <div class="exp-item fade-up">
+      <div class="exp-dates">Sep 2024 – Mar 2026</div>
+      <div>
+        <div class="exp-role">Student Verifier</div>
+        <div class="exp-company">Arizona State University · Tempe, AZ</div>
+        <ul class="exp-bullets">
+          <li>Verified 1,000+ student transcripts annually at 99.8% accuracy with zero data security incidents</li>
+          <li>Automated verification workflows using Raptor AI and Python utilities to improve large dataset processing</li>
+        </ul>
+      </div>
+      <div class="exp-badge">Tempe, AZ</div>
+    </div>
+    <div class="exp-item fade-up">
+      <div class="exp-dates">Oct 2021 – Aug 2024</div>
+      <div>
+        <div class="exp-role">Software Engineer</div>
+        <div class="exp-company">Zen8labs · Hanoi, Vietnam</div>
+        <ul class="exp-bullets">
+          <li>Engineered responsive finance and healthcare platforms with React.js, Vue.js, and TypeScript — cut load time 20%</li>
+          <li>Collaborated daily with Figma design files, documenting interaction patterns and ensuring visual design best practices for JP & SG clients</li>
+          <li>Designed and implemented MySQL schemas and RESTful APIs for Singapore car rental platform</li>
+          <li>Integrated accessibility best practices and responsive layout systems across all delivered products</li>
+        </ul>
+      </div>
+      <div class="exp-badge">Hanoi, VN</div>
+    </div>
+    <div class="exp-item fade-up">
+      <div class="exp-dates">Mar – Oct 2021</div>
+      <div>
+        <div class="exp-role">PHP Developer Intern</div>
+        <div class="exp-company">Opentechiz · Hanoi, Vietnam</div>
+        <ul class="exp-bullets">
+          <li>Built a responsive e-commerce platform applying mobile design systems and usability principles</li>
+          <li>Supported Docker-based deployment pipelines, improving workflow consistency and shared component adoption</li>
+        </ul>
+      </div>
+      <div class="exp-badge">Hanoi, VN</div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK TICKER -->
+<section id="stack">
+  <div class="stack-label">// technologies</div>
+  <div class="stack-ticker">
+    <span class="stack-item">React.js</span>
+    <span class="stack-item">TypeScript</span>
+    <span class="stack-item">Three.js</span>
+    <span class="stack-item">Figma</span>
+    <span class="stack-item">Vue.js</span>
+    <span class="stack-item">Swift</span>
+    <span class="stack-item">Node.js</span>
+    <span class="stack-item">Python</span>
+    <span class="stack-item">AWS</span>
+    <span class="stack-item">Docker</span>
+    <span class="stack-item">WebGL</span>
+    <span class="stack-item">OpenAI API</span>
+    <span class="stack-item">PyTorch</span>
+    <span class="stack-item">OpenCV</span>
+    <span class="stack-item">PostgreSQL</span>
+    <span class="stack-item">MongoDB</span>
+    <!-- duplicate for seamless loop -->
+    <span class="stack-item">React.js</span>
+    <span class="stack-item">TypeScript</span>
+    <span class="stack-item">Three.js</span>
+    <span class="stack-item">Figma</span>
+    <span class="stack-item">Vue.js</span>
+    <span class="stack-item">Swift</span>
+    <span class="stack-item">Node.js</span>
+    <span class="stack-item">Python</span>
+    <span class="stack-item">AWS</span>
+    <span class="stack-item">Docker</span>
+    <span class="stack-item">WebGL</span>
+    <span class="stack-item">OpenAI API</span>
+    <span class="stack-item">PyTorch</span>
+    <span class="stack-item">OpenCV</span>
+    <span class="stack-item">PostgreSQL</span>
+    <span class="stack-item">MongoDB</span>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="fade-up">
+    <div class="about-label">// let's build</div>
+    <h2 class="contact-big">Ready to own<br>the <em>design–</em><br>to–code gap.</h2>
+  </div>
+  <div class="contact-links fade-up">
+    <a href="mailto:nhonganh49@gmail.com" class="contact-link">
+      nhonganh49@gmail.com
+      <span>email →</span>
+    </a>
+    <a href="tel:6027969324" class="contact-link">
+      (602) 796-9324
+      <span>call →</span>
+    </a>
+    <a href="https://www.linkedin.com/in/amienguyen29/" target="_blank" class="contact-link">
+      LinkedIn
+      <span>profile →</span>
+    </a>
+    <a href="https://github.com/honganhnguyen-lab" target="_blank" class="contact-link">
+      GitHub
+      <span>code →</span>
+    </a>
+    <div style="margin-top:16px;padding:20px 24px;border:1px solid var(--border-em);border-radius:2px;">
+      <div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:6px;">Education</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px;">MS Software Engineering, Data Science</div>
+      <div style="font-size:13px;color:var(--accent);font-family:'DM Mono',monospace;">Arizona State University · GPA 3.66 · May 2026</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Hong Anh (Amie) Nguyen — Software Engineer</span>
+  <span>Phoenix, AZ · 2026</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+let mx = 0, my = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+  setTimeout(() => {
+    trail.style.left = mx + 'px';
+    trail.style.top = my + 'px';
+  }, 60);
+});
+document.querySelectorAll('a, button, .project-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+    trail.style.transform = 'translate(-50%,-50%) scale(1.5)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    trail.style.transform = 'translate(-50%,-50%) scale(1)';
+  });
+});
+
+// Nav scroll
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Three.js hero background — animated particle network
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 30;
+
+  // Particles
+  const count = 180;
+  const positions = new Float32Array(count * 3);
+  const velocities = [];
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 80;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 50;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 30;
+    velocities.push({
+      x: (Math.random() - 0.5) * 0.04,
+      y: (Math.random() - 0.5) * 0.04,
+      z: (Math.random() - 0.5) * 0.02
+    });
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xc8f542, size: 0.3, transparent: true, opacity: 0.7 });
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+
+  // Lines between close particles
+  const lineGeo = new THREE.BufferGeometry();
+  const linePositions = new Float32Array(count * count * 6);
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xc8f542, transparent: true, opacity: 0.08 });
+  const linesMesh = new THREE.LineSegments(lineGeo, lineMat);
+  scene.add(linesMesh);
+
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  let lineCount = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    const pos = geo.attributes.position.array;
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] += velocities[i].x;
+      pos[i * 3 + 1] += velocities[i].y;
+      pos[i * 3 + 2] += velocities[i].z;
+      if (Math.abs(pos[i * 3]) > 42) velocities[i].x *= -1;
+      if (Math.abs(pos[i * 3 + 1]) > 28) velocities[i].y *= -1;
+      if (Math.abs(pos[i * 3 + 2]) > 16) velocities[i].z *= -1;
+    }
+    geo.attributes.position.needsUpdate = true;
+
+    // Update lines
+    lineCount = 0;
+    const lp = lineGeo.attributes.position.array;
+    const maxDist = 14;
+    for (let i = 0; i < count; i++) {
+      for (let j = i + 1; j < count; j++) {
+        const dx = pos[i*3] - pos[j*3];
+        const dy = pos[i*3+1] - pos[j*3+1];
+        const dz = pos[i*3+2] - pos[j*3+2];
+        const d = Math.sqrt(dx*dx + dy*dy + dz*dz);
+        if (d < maxDist && lineCount < count * count * 3) {
+          lp[lineCount*6] = pos[i*3];
+          lp[lineCount*6+1] = pos[i*3+1];
+          lp[lineCount*6+2] = pos[i*3+2];
+          lp[lineCount*6+3] = pos[j*3];
+          lp[lineCount*6+4] = pos[j*3+1];
+          lp[lineCount*6+5] = pos[j*3+2];
+          lineCount++;
+        }
+      }
+    }
+    lineGeo.setDrawRange(0, lineCount * 2);
+    lineGeo.attributes.position.needsUpdate = true;
+
+    camera.position.x += (mouseX * 4 - camera.position.x) * 0.02;
+    camera.position.y += (mouseY * 2 - camera.position.y) * 0.02;
+    camera.lookAt(scene.position);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+// WeVibe Three.js mini visualization
+(function() {
+  const canvas = document.getElementById('canvas-wevibe');
+  if (!canvas) return;
+  const w = canvas.parentElement.clientWidth;
+  const h = canvas.parentElement.clientHeight || 240;
+  canvas.width = w; canvas.height = h;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
+  camera.position.z = 5;
+
+  // Two orbiting spheres connected by a pulse line — represents two users matching
+  const mat1 = new THREE.MeshBasicMaterial({ color: 0xc8f542, wireframe: true });
+  const mat2 = new THREE.MeshBasicMaterial({ color: 0x42f5c8, wireframe: true });
+  const sphere1 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 1), mat1);
+  const sphere2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 1), mat2);
+  scene.add(sphere1); scene.add(sphere2);
+
+  // Orbiting particles
+  const ringGeo = new THREE.BufferGeometry();
+  const ringPos = new Float32Array(60 * 3);
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2;
+    const r = 1.4 + Math.random() * 0.5;
+    ringPos[i*3] = Math.cos(a) * r;
+    ringPos[i*3+1] = (Math.random() - 0.5) * 0.5;
+    ringPos[i*3+2] = Math.sin(a) * r;
+  }
+  ringGeo.setAttribute('position', new THREE.BufferAttribute(ringPos, 3));
+  const ringMat = new THREE.PointsMaterial({ color: 0xf542c8, size: 0.05, transparent: true, opacity: 0.6 });
+  scene.add(new THREE.Points(ringGeo, ringMat));
+
+  let t = 0;
+  function animW() {
+    requestAnimationFrame(animW);
+    t += 0.012;
+    sphere1.position.set(Math.cos(t) * 1.4, Math.sin(t * 0.7) * 0.3, 0);
+    sphere2.position.set(Math.cos(t + Math.PI) * 1.4, Math.sin(t * 0.7 + Math.PI) * 0.3, 0);
+    sphere1.rotation.y += 0.02;
+    sphere2.rotation.y -= 0.015;
+    renderer.render(scene, camera);
+  }
+  animW();
+})();
+
+// Scroll fade-up
+const fadeEls = document.querySelectorAll('.fade-up');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+fadeEls.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
